@@ -8,3 +8,7 @@
 | [profile/banner.svg](profile/banner.svg) | 顶部横幅，文字已转成图形，不依赖字体 |
 
 这个仓库是公开的，只写官网已经公开的内容。获奖和专利数量以[官网](https://www.dyswlab.com/)为准，官网更新后同步改 `profile/README.md`。
+
+## 贡献
+
+克隆后先执行一次 `git config core.hooksPath .githooks` 启用本地检查，其余规范见 [CONTRIBUTING.md](CONTRIBUTING.md)。

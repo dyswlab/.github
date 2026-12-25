@@ -1,0 +1,36 @@
+#!/bin/sh
+# 校验提交信息首行符合 Conventional Commits，规则见 CONTRIBUTING.md 第二节。
+# 格式检查对 Merge / Revert / fixup! / squash! 放行；对话链接检查对所有提交生效。
+
+msg_file="$1"
+[ -f "$msg_file" ] || exit 0
+
+subject=$(head -n 1 "$msg_file" | tr -d '\r')
+
+# 整条提交信息（含 Merge / Revert）都不能带对话链接，清单见 .githooks/forbidden-links.regex
+hook_dir=$(dirname "$0")
+if ! hits=$(grep -v '^#' "$msg_file" | sh "$hook_dir/check-links.sh"); then
+  echo "commit-msg: 提交信息里不能出现对话链接，规范见 CONTRIBUTING.md 第二节：" >&2
+  printf '%s\n' "$hits" >&2
+  exit 1
+fi
+
+case "$subject" in
+  "Merge "*|"Revert "*|"fixup!"*|"squash!"*) exit 0 ;;
+esac
+
+if [ -z "$subject" ]; then
+  echo "commit-msg: 提交信息首行为空" >&2
+  exit 1
+fi
+
+if ! printf '%s' "$subject" | grep -Eq '^(feat|fix|docs|test|refactor|perf|chore|ci|build|revert)(\([a-z0-9._/,-]+\))?!?: .+'; then
+  echo "commit-msg: 首行要符合 Conventional Commits：" >&2
+  echo "  <type>(<scope>): <中文描述>" >&2
+  echo "  type: feat fix docs test refactor perf chore ci build revert" >&2
+  echo "  实际: $subject" >&2
+  echo "  规范见 CONTRIBUTING.md 第二节" >&2
+  exit 1
+fi
+
+exit 0

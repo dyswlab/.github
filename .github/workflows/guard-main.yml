@@ -1,0 +1,36 @@
+name: guard-main
+
+# 私有仓库在 GitHub Free 下开不了分支保护，用这个检查兜底：
+# main 收到的推送既不是 PR 合并提交、也不是 squash 合并时变红并通知。
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  direct-push:
+    name: direct-push-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: 检查是否直接推送
+        run: |
+          subject=$(git log -1 --pretty=%s)
+          parents=$(git cat-file -p HEAD | grep -c '^parent ' || true)
+          echo "HEAD：$subject，父提交 $parents 个"
+          if [ "$parents" -eq 0 ]; then
+            echo "::notice::仓库的第一个提交，放行"
+          elif [ "$parents" -ge 2 ]; then
+            echo "::notice::合并提交，放行"
+          elif printf '%s' "$subject" | grep -Eq '\(#[0-9]+\)$'; then
+            echo "::notice::squash 合并，放行"
+          else
+            echo "::error::检测到直接推送 main。改动要走 PR，用 merge commit 或 squash 合并。"
+            exit 1
+          fi

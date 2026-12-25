@@ -1,0 +1,14 @@
+# 提交信息和 PR 标题、描述里禁止出现的对话链接（每行一个扩展正则，不区分大小写）。
+# 规范见 CONTRIBUTING.md 第二节。要加新的对话产品就在这里加一行，钩子和 PR 检查共用这份清单。
+https?://([a-z0-9-]+\.)*claude\.(ai|com)
+https?://([a-z0-9-]+\.)*anthropic\.com/(chat|share|claude)
+https?://(chatgpt\.com|chat\.openai\.com)
+https?://(gemini\.google\.com|bard\.google\.com|g\.co/gemini)
+https?://([a-z0-9-]+\.)*copilot\.microsoft\.com
+https?://([a-z0-9-]+\.)*perplexity\.ai
+https?://([a-z0-9-]+\.)*poe\.com
+https?://([a-z0-9-]+\.)*(kimi\.moonshot\.cn|kimi\.com)
+https?://([a-z0-9-]+\.)*doubao\.com
+https?://chat\.deepseek\.com
+https?://(yiyan\.baidu\.com|tongyi\.aliyun\.com|www\.tongyi\.com|chatglm\.cn|yuanbao\.tencent\.com)
+^Claude-Session:
