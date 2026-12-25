@@ -1,0 +1,13 @@
+#!/bin/sh
+# 禁止直接推送 main：改动一律走 PR。
+
+blocked=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "pre-push: 不能直接推送 $remote_ref，请开 PR。" >&2
+      blocked=1
+      ;;
+  esac
+done
+exit "$blocked"

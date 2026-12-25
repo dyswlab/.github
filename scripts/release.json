@@ -1,0 +1,7 @@
+{
+  "_说明": "本机发版脚本 scripts/release.py 的配置：since 之前的提交不进 CHANGELOG；version_files 是发版时同步改版本号的文件。",
+  "repo": "dyswlab/.github",
+  "initial_version": "0.0.0",
+  "since": "3e96f97361ddea8b3bfd28e02951fcd34e87d055",
+  "version_files": []
+}

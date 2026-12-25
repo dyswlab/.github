@@ -1,0 +1,45 @@
+name: PR title
+
+# PR 标题要符合 Conventional Commits，合并后它就是 main 上那条合并提交的说明；
+# PR 标题和描述里不能有对话链接（清单见 .githooks/forbidden-links.regex）。规范见 CONTRIBUTING.md。
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    name: pr-title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # 不要给 checkout 加 sparse-checkout 或 filter：自托管机器的工作目录是几个任务共用的，
+      # 会变成部分克隆，之后每个任务检出时都要多连一次 GitHub，网络差时就失败
+      - uses: actions/checkout@v4
+      - name: 校验 PR 标题
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf 'PR 标题：%s\n' "$PR_TITLE"
+          if printf '%s' "$PR_TITLE" | grep -Eq '^(feat|fix|docs|test|refactor|perf|chore|ci|build|revert)(\([a-z0-9._/,-]+\))?!?: .+'; then
+            echo "PR 标题符合规范"
+          else
+            echo "::error::PR 标题要写成 <type>(<scope>): <中文描述>，type 取 feat fix docs test refactor perf chore ci build revert"
+            exit 1
+          fi
+      - name: 检查对话链接
+        if: always()
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if hits=$(printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | sh .githooks/check-links.sh); then
+            echo "没有对话链接"
+          else
+            printf '%s\n' "$hits"
+            echo "::error::PR 标题或描述里有对话链接，删掉或改成不带链接的纯文字，规范见 CONTRIBUTING.md 第二节"
+            exit 1
+          fi

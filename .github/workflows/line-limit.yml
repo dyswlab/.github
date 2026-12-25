@@ -1,0 +1,25 @@
+name: line-limit
+
+# 单个文件一般不超过 1000 行，超了按功能拆开。规范见 CONTRIBUTING.md，例外写在 .github/line-limit-ignore。
+# 文档按 scripts/check_docs.py 查，例外写在 .github/docs-check-ignore。
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  line-limit:
+    name: line-limit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 检查文件行数
+        run: python3 scripts/check_lines.py
+      - name: 检查文档规范
+        run: python3 scripts/check_docs.py
+      - name: 核对共用脚本
+        run: sha256sum -c --quiet scripts/shared.sha256 || { echo "::error::共用脚本要在 infra 仓库改，不在这里改"; exit 1; }
